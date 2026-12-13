@@ -206,18 +206,18 @@ export function GatefoldScene({
       // 3. Left cover swings outward around outer-left vertical hinge
       tl.to(leftHinge.rotation, {
         y: -OPEN_ANGLE_RAD,
-        duration: 1.65,
+        duration: 2.4,
         ease: 'power2.inOut',
       })
-        // 4. Right cover starts 0.25s after left starts, opening simultaneously
+        // 4. Right cover starts 0.3s after left starts, opening simultaneously
         .to(
           rightHinge.rotation,
           {
             y: OPEN_ANGLE_RAD,
-            duration: 1.65,
+            duration: 2.4,
             ease: 'power2.inOut',
           },
-          '<+0.25',
+          '<+0.3',
         )
     }
   }, [openRequested])
