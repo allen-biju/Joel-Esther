@@ -89,7 +89,7 @@ function App() {
             antialias: true,
             powerPreference: 'high-performance',
             toneMapping: THREE.ACESFilmicToneMapping,
-            toneMappingExposure: 1.0,
+            toneMappingExposure: 1.26,
           }}
         >
           <Suspense fallback={null}>

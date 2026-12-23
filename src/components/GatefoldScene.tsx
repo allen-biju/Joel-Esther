@@ -264,13 +264,13 @@ export function GatefoldScene({
 
   return (
     <>
-      {/* Warm natural studio lighting for realistic cardstock depth and soft shadows */}
-      <ambientLight intensity={0.78} color="#fffcf7" />
+      {/* Sculpted studio lighting: raking key light + controlled ambient for 3D relief contrast */}
+      <ambientLight intensity={0.72} color="#fffcf7" />
 
       <directionalLight
-        position={[-4, 5, 10]}
-        intensity={1.05}
-        color="#fff8ee"
+        position={[-6, 5.5, 6.5]}
+        intensity={1.65}
+        color="#fffaf0"
         castShadow
         shadow-mapSize-width={2048}
         shadow-mapSize-height={2048}
@@ -285,26 +285,26 @@ export function GatefoldScene({
       />
 
       <directionalLight
-        position={[5, -3, 8]}
-        intensity={0.42}
-        color="#f6f8ff"
+        position={[5.5, -3, 7]}
+        intensity={0.48}
+        color="#f5f8ff"
       />
 
       {/* Local procedural studio reflection map (no external network HDR fetch) */}
       <Environment resolution={128} frames={1}>
         <Lightformer
           form="rect"
-          intensity={1.1}
-          color="#fffaf2"
-          position={[-3, 4, 6]}
+          intensity={1.45}
+          color="#fffdf8"
+          position={[-4, 4.5, 5]}
           scale={[10, 8, 1]}
           target={[0, 0, 0]}
         />
         <Lightformer
           form="rect"
-          intensity={0.65}
-          color="#f7f4ee"
-          position={[4, -2, 6]}
+          intensity={0.75}
+          color="#f8f5ef"
+          position={[4.5, -2.5, 6]}
           scale={[8, 8, 1]}
           target={[0, 0, 0]}
         />
@@ -353,7 +353,6 @@ export function GatefoldScene({
           referenceCardPixelHeight={REFERENCE_CARD_PIXEL_HEIGHT}
           coverFrontZ={PANEL_THICKNESS}
           texture={sealTexture}
-          paperGrainTexture={paperGrainTexture}
           interactive={stage === 'closed'}
           onActivate={onRequestOpen}
         />

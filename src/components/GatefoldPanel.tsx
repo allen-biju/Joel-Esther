@@ -203,6 +203,29 @@ export function GatefoldPanel({
   // Distinct Z offsets per panel so center-edge artwork never z-fights
   const frontZ = thickness + (isLeft ? 0.003 : 0.0015)
 
+  const handleCoverBeforeCompile = useMemo(() => {
+    return (shader: THREE.WebGLProgramParametersWithUniforms) => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+        #ifdef USE_MAP
+          float baseLum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+          // Sample up-left toward the key light to detect raised floral edges above recessed paper
+          float upLeftNear = dot(texture2D(map, vMapUv + vec2(-0.0018, 0.0013)).rgb, vec3(0.299, 0.587, 0.114));
+          float upLeftFar = dot(texture2D(map, vMapUv + vec2(-0.0038, 0.0028)).rgb, vec3(0.299, 0.587, 0.114));
+          float overhang = clamp(max(upLeftNear, upLeftFar) - baseLum, 0.0, 0.4);
+          float underFlowerShadow = smoothstep(0.015, 0.13, overhang);
+
+          // Separate recessed cardstock tone (warmer/deeper) from raised floral & pearl highlights
+          float reliefMask = smoothstep(0.58, 0.86, baseLum);
+          vec3 tonalScale = mix(vec3(0.90, 0.85, 0.78), vec3(1.03, 1.02, 1.00), reliefMask);
+          diffuseColor.rgb *= tonalScale;
+          diffuseColor.rgb *= mix(vec3(1.0), vec3(0.80, 0.75, 0.69), underFlowerShadow * 0.75);
+        #endif`,
+      )
+    }
+  }, [])
+
   // Memoize position arrays so React re-renders never reset GSAP-animated transforms
   const hingePosition = useMemo<[number, number, number]>(
     () => [hingeX, 0, 0],
@@ -247,10 +270,12 @@ export function GatefoldPanel({
           transparent
           alphaTest={0.02}
           depthWrite
-          roughness={0.85}
-          metalness={0.02}
-          bumpMap={paperGrainTexture}
-          bumpScale={0.0012}
+          roughness={0.68}
+          metalness={0.05}
+          bumpMap={texture}
+          bumpScale={0.028}
+          onBeforeCompile={handleCoverBeforeCompile}
+          customProgramCacheKey={() => 'cover-relief-depth-v1'}
         />
       </mesh>
     </group>
