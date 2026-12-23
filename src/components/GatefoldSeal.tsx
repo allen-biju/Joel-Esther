@@ -152,7 +152,6 @@ interface GatefoldSealProps {
   /** Z position of the front face of the cover panels */
   coverFrontZ: number
   texture: THREE.Texture
-  paperGrainTexture: THREE.Texture
   interactive: boolean
   onActivate: () => void
 }
@@ -164,7 +163,6 @@ export const GatefoldSeal = forwardRef<GatefoldSealHandle, GatefoldSealProps>(
       referenceCardPixelHeight,
       coverFrontZ,
       texture,
-      paperGrainTexture,
       interactive,
       onActivate,
     },
@@ -466,10 +464,10 @@ export const GatefoldSeal = forwardRef<GatefoldSealHandle, GatefoldSealProps>(
             transparent
             alphaTest={0.02}
             depthWrite
-            roughness={0.74}
-            metalness={0.05}
-            bumpMap={paperGrainTexture}
-            bumpScale={0.001}
+            roughness={0.56}
+            metalness={0.08}
+            bumpMap={texture}
+            bumpScale={0.024}
           />
         </mesh>
 
@@ -498,10 +496,10 @@ export const GatefoldSeal = forwardRef<GatefoldSealHandle, GatefoldSealProps>(
                 transparent
                 alphaTest={0.01}
                 depthWrite={false}
-                roughness={0.74}
-                metalness={0.05}
-                bumpMap={paperGrainTexture}
-                bumpScale={0.001}
+                roughness={0.56}
+                metalness={0.08}
+                bumpMap={texture}
+                bumpScale={0.024}
               />
             </mesh>
           ))}
