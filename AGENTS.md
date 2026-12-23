@@ -136,6 +136,22 @@ These sections should be designed as actual React components rather than being e
 
 The opening animation and the invitation content should remain separate and independently maintainable.
 
+### Responsive Unfolded Invitation Architecture (Desktop & Mobile)
+
+- **Preserve Existing 3D Opening:** The existing left/right cover panels, independent central seal (`src/assets/cover/seal.png`), seal-breaking effect, and 3D gatefold opening animation are working and must be preserved.
+- **Desktop Composition (Three-Panel Card, `1 : 2 : 1` Width Ratio):**
+  - The fully unfolded desktop invitation forms one continuous horizontal three-panel wedding card: **Left Panel (25%) : Central Panel (50%) : Right Panel (25%)**, matching the physical dimensions of the gatefold cover (avoid three equal-width panels).
+  - Both side panels are genuine content-bearing sections of the invitation (first section on left, main section in centre, final section on right), unified in artwork, borders, colours, lighting, and styling.
+  - Scale the complete three-panel composition proportionally across desktop viewports (considering both width and height, with sensible limits) without stretching or distorting individual panels.
+- **Post-Opening Scrolling:**
+  - Once the 3D opening animation completes, normal document/page scrolling becomes available (prefer page-level scrolling rather than an inner scrollable container inside the card) so the invitation can extend vertically beyond the initial viewport.
+  - The inner invitation must never become visible prematurely during the closed state or opening sequence, and transitions from the opened 3D panels should feel physically believable without sudden dimension or position jumps.
+- **Mobile Composition (Vertical Three-Part Template):**
+  - Mobile must NOT be a scaled-down version of the desktop three-panel layout.
+  - Retain a vertical three-part arrangement: a fixed-proportion **Top Section** (artwork), an **Expanding Middle Section** that grows vertically to fit the invitation content (without arbitrary stretching; artwork may repeat/extend or include side decorations), and a fixed-proportion **Bottom Section** (artwork), with natural vertical page scrolling.
+- **Shared Data & Content:**
+  - Desktop and mobile layouts should share underlying wedding data and content components wherever practical while keeping their visual layouts independent.
+
 ## 7. Technology Stack
 
 The intended technology stack is:

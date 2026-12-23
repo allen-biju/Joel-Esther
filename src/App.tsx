@@ -1,34 +1,66 @@
-import { Suspense, useCallback, useState } from 'react'
+import { Suspense, useCallback, useEffect, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import * as THREE from 'three'
 import { GatefoldScene, type GatefoldStage } from './components/GatefoldScene'
+import { MobileInnerCard } from './components/MobileInnerCard'
 import './App.css'
+
+const MOBILE_LAYOUT_QUERY = '(max-width: 768px)'
+
+function useIsMobileLayout(): boolean {
+  const [isMobile, setIsMobile] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false
+    return window.matchMedia(MOBILE_LAYOUT_QUERY).matches
+  })
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const mq = window.matchMedia(MOBILE_LAYOUT_QUERY)
+    const update = () => setIsMobile(mq.matches)
+    update()
+    mq.addEventListener('change', update)
+    return () => mq.removeEventListener('change', update)
+  }, [])
+
+  return isMobile
+}
 
 function App() {
   const [stage, setStage] = useState<GatefoldStage>('closed')
   const [openRequested, setOpenRequested] = useState(false)
+  const isMobile = useIsMobileLayout()
 
   const handleRequestOpen = useCallback(() => {
-    setOpenRequested((alreadyRequested) => {
-      if (alreadyRequested) return true
-      return true
-    })
+    setOpenRequested(true)
   }, [])
+
+  useEffect(() => {
+    const root = document.documentElement
+    const isScrollable = stage === 'open' && isMobile
+    root.classList.toggle('is-invitation-scrollable', isScrollable)
+    return () => {
+      root.classList.remove('is-invitation-scrollable')
+    }
+  }, [stage, isMobile])
 
   return (
     <main
-      className="invitation-stage"
+      className={`invitation-stage${stage === 'open' && isMobile ? ' is-scrollable' : ''}`}
       aria-label="Joel and Esther Wedding Invitation"
       data-gatefold-stage={stage}
     >
-      {/* Full-screen underlying invitation surface revealed as covers open */}
+      {/* Underlying invitation surface revealed as covers open */}
       <section
-        className={`invitation-underlay${stage === 'opening' || stage === 'open' ? ' is-revealed' : ''}`}
+        className={`invitation-underlay${stage === 'opening' || stage === 'open' ? ' is-revealed' : ''}${isMobile ? ' is-mobile' : ''}`}
         aria-label="Wedding invitation interior"
         aria-hidden={stage !== 'open'}
       >
         <div className="invitation-underlay-card">
-          <div className="invitation-underlay-frame" />
+          {isMobile ? (
+            <MobileInnerCard />
+          ) : (
+            <div className="invitation-underlay-frame" />
+          )}
         </div>
       </section>
 
