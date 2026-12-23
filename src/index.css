@@ -22,3 +22,16 @@ body {
   -moz-osx-font-smoothing: grayscale;
   touch-action: none;
 }
+
+html.is-invitation-scrollable,
+html.is-invitation-scrollable body,
+html.is-invitation-scrollable #root {
+  height: auto;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+html.is-invitation-scrollable body {
+  touch-action: pan-y;
+}
