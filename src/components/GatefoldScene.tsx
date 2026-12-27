@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef } from 'react'
-import { useThree } from '@react-three/fiber'
-import { Environment, Lightformer, useTexture } from '@react-three/drei'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
+import { Environment, Lightformer } from '@react-three/drei'
 import gsap from 'gsap'
 import * as THREE from 'three'
 import leftCoverUrl from '../assets/cover/left-cover.png'
@@ -8,6 +8,84 @@ import rightCoverUrl from '../assets/cover/right-cover.png'
 import sealUrl from '../assets/cover/seal.png'
 import { GatefoldPanel, type CoverArtworkMetrics } from './GatefoldPanel'
 import { GatefoldSeal, type GatefoldSealHandle } from './GatefoldSeal'
+
+interface CachedTextureEntry {
+  status: 'pending' | 'resolved' | 'rejected'
+  promise: Promise<THREE.Texture>
+  texture?: THREE.Texture
+  error?: unknown
+}
+
+const decodedTextureCache = new Map<string, CachedTextureEntry>()
+
+function loadDecodedTexture(url: string): CachedTextureEntry {
+  const existing = decodedTextureCache.get(url)
+  if (existing) return existing
+
+  const entry: CachedTextureEntry = {
+    status: 'pending',
+    promise: new Promise<THREE.Texture>((resolve, reject) => {
+      const img = new Image()
+      img.decoding = 'async'
+      img.src = url
+
+      const finish = async () => {
+        try {
+          if (typeof img.decode === 'function') {
+            await img.decode()
+          }
+          const tex = new THREE.Texture(img)
+          tex.colorSpace = THREE.SRGBColorSpace
+          tex.wrapS = THREE.ClampToEdgeWrapping
+          tex.wrapT = THREE.ClampToEdgeWrapping
+          tex.minFilter = THREE.LinearMipmapLinearFilter
+          tex.magFilter = THREE.LinearFilter
+          tex.generateMipmaps = true
+          tex.needsUpdate = true
+          entry.status = 'resolved'
+          entry.texture = tex
+          resolve(tex)
+        } catch (err) {
+          entry.status = 'rejected'
+          entry.error = err
+          reject(err)
+        }
+      }
+
+      if (img.complete && img.naturalWidth > 0) {
+        void finish()
+      } else {
+        img.onload = () => void finish()
+        img.onerror = (err) => {
+          entry.status = 'rejected'
+          entry.error = err
+          reject(err)
+        }
+      }
+    }),
+  }
+
+  decodedTextureCache.set(url, entry)
+  return entry
+}
+
+function useDecodedTextures(urls: string[]): THREE.Texture[] {
+  const entries = urls.map((url) => loadDecodedTexture(url))
+  const pending = entries.filter((e) => e.status === 'pending')
+  if (pending.length > 0) {
+    throw Promise.all(pending.map((e) => e.promise))
+  }
+  const rejected = entries.find((e) => e.status === 'rejected')
+  if (rejected) {
+    throw rejected.error ?? new Error('Failed to load texture')
+  }
+  return entries.map((e) => e.texture!)
+}
+
+// Start fetching and off-main-thread decoding immediately
+loadDecodedTexture(leftCoverUrl)
+loadDecodedTexture(rightCoverUrl)
+loadDecodedTexture(sealUrl)
 
 export type GatefoldStage = 'closed' | 'breaking' | 'opening' | 'open'
 
@@ -91,18 +169,14 @@ function createPaperGrainTexture(): THREE.CanvasTexture {
   return texture
 }
 
-function configureCoverTexture(
+function configureTextureAnisotropy(
   texture: THREE.Texture,
   maxAnisotropy: number,
 ): void {
-  texture.colorSpace = THREE.SRGBColorSpace
-  texture.wrapS = THREE.ClampToEdgeWrapping
-  texture.wrapT = THREE.ClampToEdgeWrapping
-  texture.minFilter = THREE.LinearMipmapLinearFilter
-  texture.magFilter = THREE.LinearFilter
-  texture.anisotropy = Math.min(8, maxAnisotropy)
-  texture.generateMipmaps = true
-  texture.needsUpdate = true
+  const targetAniso = Math.min(8, maxAnisotropy)
+  if (texture.anisotropy !== targetAniso) {
+    texture.anisotropy = targetAniso
+  }
 }
 
 interface GatefoldSceneProps {
@@ -110,6 +184,7 @@ interface GatefoldSceneProps {
   openRequested: boolean
   onRequestOpen: () => void
   onStageChange: (nextStage: GatefoldStage) => void
+  onSceneReady?: () => void
 }
 
 export function GatefoldScene({
@@ -117,23 +192,32 @@ export function GatefoldScene({
   openRequested,
   onRequestOpen,
   onStageChange,
+  onSceneReady,
 }: GatefoldSceneProps) {
   const { camera, size, gl } = useThree()
-  const [leftTexture, rightTexture, sealTexture] = useTexture([
+  const [leftTexture, rightTexture, sealTexture] = useDecodedTextures([
     leftCoverUrl,
     rightCoverUrl,
     sealUrl,
   ])
 
+  const rootGroupRef = useRef<THREE.Group>(null)
   const sealRef = useRef<GatefoldSealHandle>(null)
   const leftHingeRef = useRef<THREE.Group>(null)
   const rightHingeRef = useRef<THREE.Group>(null)
   const timelineRef = useRef<gsap.core.Timeline | null>(null)
   const onStageChangeRef = useRef(onStageChange)
+  const onSceneReadyRef = useRef(onSceneReady)
+  const readyPhaseRef = useRef(0)
+  const readyNotifiedRef = useRef(false)
 
   useEffect(() => {
     onStageChangeRef.current = onStageChange
   }, [onStageChange])
+
+  useEffect(() => {
+    onSceneReadyRef.current = onSceneReady
+  }, [onSceneReady])
 
   const paperGrainTexture = useMemo(() => createPaperGrainTexture(), [])
 
@@ -143,12 +227,57 @@ export function GatefoldScene({
     }
   }, [paperGrainTexture])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const maxAnisotropy = gl.capabilities.getMaxAnisotropy()
-    configureCoverTexture(leftTexture, maxAnisotropy)
-    configureCoverTexture(rightTexture, maxAnisotropy)
-    configureCoverTexture(sealTexture, maxAnisotropy)
+    configureTextureAnisotropy(leftTexture, maxAnisotropy)
+    configureTextureAnisotropy(rightTexture, maxAnisotropy)
+    configureTextureAnisotropy(sealTexture, maxAnisotropy)
+
+    if (rootGroupRef.current && !readyNotifiedRef.current) {
+      rootGroupRef.current.visible = false
+    }
   }, [leftTexture, rightTexture, sealTexture, gl])
+
+  // Stagger GPU texture uploads across separate frames (with breathing room
+  // between each upload) so the loading animation keeps flowing smoothly.
+  useFrame(() => {
+    if (readyNotifiedRef.current) return
+    if (
+      !leftTexture.image ||
+      !rightTexture.image ||
+      !sealTexture.image ||
+      !rootGroupRef.current ||
+      !leftHingeRef.current ||
+      !rightHingeRef.current ||
+      !sealRef.current
+    ) {
+      return
+    }
+
+    const step = readyPhaseRef.current
+    readyPhaseRef.current = step + 1
+
+    if (step === 0) {
+      gl.initTexture(leftTexture)
+      return
+    }
+    if (step === 3) {
+      gl.initTexture(rightTexture)
+      return
+    }
+    if (step === 6) {
+      gl.initTexture(sealTexture)
+      return
+    }
+    if (step === 8) {
+      rootGroupRef.current.visible = true
+      return
+    }
+    if (step >= 10) {
+      readyNotifiedRef.current = true
+      onSceneReadyRef.current?.()
+    }
+  })
 
   // Kill active GSAP timeline only on actual unmount
   useEffect(() => {
@@ -310,7 +439,7 @@ export function GatefoldScene({
         />
       </Environment>
 
-      <group name="gatefold-invitation-root">
+      <group ref={rootGroupRef} name="gatefold-invitation-root">
         {/* Shadow-receiving plane over the transparent canvas so 3D doors cast real shadows onto the DOM underlay */}
         <mesh
           name="inner-invitation-shadow-catcher"

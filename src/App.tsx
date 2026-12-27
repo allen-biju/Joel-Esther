@@ -1,7 +1,16 @@
-import { Suspense, useCallback, useEffect, useState } from 'react'
+import {
+  Component,
+  Suspense,
+  useCallback,
+  useEffect,
+  useState,
+  type ErrorInfo,
+  type ReactNode,
+} from 'react'
 import { Canvas } from '@react-three/fiber'
 import * as THREE from 'three'
 import { GatefoldScene, type GatefoldStage } from './components/GatefoldScene'
+import { HeartLoader } from './components/HeartLoader'
 import { MobileInnerCard } from './components/MobileInnerCard'
 import './App.css'
 
@@ -25,14 +34,75 @@ function useIsMobileLayout(): boolean {
   return isMobile
 }
 
+interface ErrorBoundaryProps {
+  onError: () => void
+  children: ReactNode
+}
+
+interface ErrorBoundaryState {
+  hasError: boolean
+}
+
+class SceneErrorBoundary extends Component<
+  ErrorBoundaryProps,
+  ErrorBoundaryState
+> {
+  state: ErrorBoundaryState = { hasError: false }
+
+  static getDerivedStateFromError(): ErrorBoundaryState {
+    return { hasError: true }
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo): void {
+    console.error('Failed to initialize 3D wedding invitation:', error, info)
+    this.props.onError()
+  }
+
+  render(): ReactNode {
+    if (this.state.hasError) {
+      return null
+    }
+    return this.props.children
+  }
+}
+
 function App() {
   const [stage, setStage] = useState<GatefoldStage>('closed')
   const [openRequested, setOpenRequested] = useState(false)
+  const [sceneReady, setSceneReady] = useState(false)
+  const [drawCycleReady, setDrawCycleReady] = useState(false)
+  const [loaderMounted, setLoaderMounted] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const isMobile = useIsMobileLayout()
+
+  const canRevealCover = sceneReady && drawCycleReady && !loadError
 
   const handleRequestOpen = useCallback(() => {
     setOpenRequested(true)
   }, [])
+
+  const handleSceneReady = useCallback(() => {
+    setSceneReady(true)
+  }, [])
+
+  const handleDrawCycleReady = useCallback(() => {
+    setDrawCycleReady(true)
+  }, [])
+
+  const handleSceneError = useCallback(() => {
+    setLoadError(true)
+  }, [])
+
+  useEffect(() => {
+    if (!canRevealCover) return
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      const id = requestAnimationFrame(() => setLoaderMounted(false))
+      return () => cancelAnimationFrame(id)
+    }
+  }, [canRevealCover])
 
   useEffect(() => {
     const root = document.documentElement
@@ -64,8 +134,8 @@ function App() {
         </div>
       </section>
 
-      {/* Accessible keyboard trigger centred over the seal while closed */}
-      {stage === 'closed' && !openRequested && (
+      {/* Accessible keyboard trigger centred over the seal once 3D cover is revealed */}
+      {canRevealCover && stage === 'closed' && !openRequested && (
         <button
           type="button"
           className="seal-a11y-trigger"
@@ -80,28 +150,79 @@ function App() {
       <div
         className={`gatefold-canvas-layer${stage === 'open' ? ' is-passthrough' : ''}`}
       >
-        <Canvas
-          shadows
-          dpr={[1, 2]}
-          camera={{ position: [0, 0, 12], fov: 35, near: 0.1, far: 100 }}
-          gl={{
-            alpha: true,
-            antialias: true,
-            powerPreference: 'high-performance',
-            toneMapping: THREE.ACESFilmicToneMapping,
-            toneMappingExposure: 1.26,
+        <SceneErrorBoundary onError={handleSceneError}>
+          <Canvas
+            shadows
+            dpr={[1, 2]}
+            camera={{ position: [0, 0, 12], fov: 35, near: 0.1, far: 100 }}
+            gl={{
+              alpha: true,
+              antialias: true,
+              powerPreference: 'high-performance',
+              toneMapping: THREE.ACESFilmicToneMapping,
+              toneMappingExposure: 1.26,
+            }}
+            onCreated={({ gl }) => {
+              gl.domElement.addEventListener('webglcontextlost', (event) => {
+                event.preventDefault()
+                if (!sceneReady) {
+                  setLoadError(true)
+                }
+              })
+            }}
+          >
+            <Suspense fallback={null}>
+              <GatefoldScene
+                stage={stage}
+                openRequested={openRequested}
+                onRequestOpen={handleRequestOpen}
+                onStageChange={setStage}
+                onSceneReady={handleSceneReady}
+              />
+            </Suspense>
+          </Canvas>
+        </SceneErrorBoundary>
+      </div>
+
+      {/* Dedicated initial loading screen; fades out only after 3D cover renders and drawing completes */}
+      {loaderMounted && (
+        <div
+          className={`invitation-loading-screen${canRevealCover ? ' is-fading' : ''}`}
+          role="status"
+          aria-live="polite"
+          aria-busy={!canRevealCover && !loadError}
+          onTransitionEnd={(e) => {
+            if (e.target === e.currentTarget && canRevealCover) {
+              setLoaderMounted(false)
+            }
           }}
         >
-          <Suspense fallback={null}>
-            <GatefoldScene
-              stage={stage}
-              openRequested={openRequested}
-              onRequestOpen={handleRequestOpen}
-              onStageChange={setStage}
-            />
-          </Suspense>
-        </Canvas>
-      </div>
+          <div className="invitation-loading-content">
+            {loadError ? (
+              <div className="invitation-loading-error">
+                <p className="invitation-loading-label">
+                  Unable to load the invitation
+                </p>
+                <button
+                  type="button"
+                  className="invitation-loading-retry"
+                  onClick={() => window.location.reload()}
+                >
+                  Try Again
+                </button>
+              </div>
+            ) : (
+              <>
+                <HeartLoader
+                  stopping={canRevealCover}
+                  onDrawCycleReady={handleDrawCycleReady}
+                />
+                <span className="sr-only">Preparing your wedding invitation</span>
+              </>
+            )}
+          </div>
+        </div>
+      )}
     </main>
   )
 }
