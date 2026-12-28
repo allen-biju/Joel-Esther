@@ -2,6 +2,8 @@ import { useEffect, useState, type ReactNode } from 'react'
 
 interface MobileInnerCardProps {
   children?: ReactNode
+  /** Pulls initial flow slightly into the open lower arch of top.png */
+  overlayTopArch?: boolean
 }
 
 /**
@@ -57,11 +59,16 @@ function useSeamlessMiddleTile(src: string): string {
   return tileUrl
 }
 
-export function MobileInnerCard({ children }: MobileInnerCardProps) {
+export function MobileInnerCard({
+  children,
+  overlayTopArch = true,
+}: MobileInnerCardProps) {
   const middleTileUrl = useSeamlessMiddleTile('/assets/inner/middle.png')
 
   return (
-    <div className="mobile-inner-card">
+    <div
+      className={`mobile-inner-card${overlayTopArch ? ' has-arch-flow' : ''}`}
+    >
       <img
         src="/assets/inner/top.png"
         alt=""

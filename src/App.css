@@ -106,6 +106,7 @@
 }
 
 .mobile-inner-middle {
+  position: relative;
   flex: 1 0 auto;
   width: 100%;
   min-height: clamp(160px, 28dvh, 360px);
@@ -115,14 +116,573 @@
 }
 
 .mobile-inner-middle-content {
+  position: relative;
+  z-index: 2;
   width: 100%;
-  padding: 12px 13%;
+  padding: 16px 13.5% 28px;
+}
+
+.mobile-inner-card.has-arch-flow .mobile-inner-middle-content {
+  margin-top: -33%;
+  padding-top: 0;
 }
 
 .mobile-inner-bottom {
   position: relative;
   z-index: 1;
   margin-top: -2px;
+}
+
+/* ==========================================================================
+   MOBILE WEDDING INVITATION CONTENT FLOW (SECTIONS 01 - 09)
+   ========================================================================== */
+
+.mobile-invitation-flow {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  color: #43372b;
+  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  text-align: center;
+}
+
+.ornament-crop {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+}
+
+.ornament-crop-img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+.mobile-side-decor {
+  position: absolute;
+  width: 24%;
+  opacity: 0.88;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.mobile-side-decor-left {
+  top: 30%;
+  left: -18.5%;
+}
+
+.mobile-side-decor-right {
+  top: 62%;
+  right: -18.5%;
+}
+
+.invite-section {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding-block: 14px;
+}
+
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+.invite-eyebrow {
+  margin: 0 0 10px;
+  font-family: 'Montserrat', system-ui, sans-serif;
+  font-size: clamp(9.5px, 2.5vw, 11px);
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #8a7152;
+}
+
+.invite-section-title {
+  margin: 0 0 16px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(23px, 6.2vw, 28px);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  color: #43372b;
+}
+
+.invite-hairline-rule {
+  width: 48px;
+  height: 1px;
+  margin: 14px auto;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(164, 130, 79, 0.52) 50%,
+    transparent 100%
+  );
+}
+
+.invite-ornament-center {
+  margin-inline: auto;
+}
+
+/* SECTION 01 — Opening / Couple Introduction */
+.invite-hero {
+  padding-top: 6px;
+  padding-bottom: 10px;
+}
+
+.invite-couple-names {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: 8px 0 14px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 500;
+  color: #3d3126;
+}
+
+.invite-name {
+  font-size: clamp(36px, 10.5vw, 48px);
+  line-height: 1.04;
+  letter-spacing: 0.14em;
+  padding-left: 0.14em;
+  text-transform: uppercase;
+}
+
+.invite-ampersand {
+  font-size: clamp(20px, 5.4vw, 26px);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.2;
+  color: #a4824f;
+}
+
+.invite-intro-statement {
+  max-width: 26ch;
+  margin: 0 auto;
+  font-size: clamp(15px, 4vw, 17px);
+  font-style: italic;
+  line-height: 1.5;
+  color: #6c5944;
+}
+
+.invite-botanical-divider {
+  width: 46px;
+  margin: 10px auto 12px;
+  opacity: 0.92;
+}
+
+/* SECTION 02 — Bible Verse */
+.invite-scripture {
+  padding-block: 8px 14px;
+}
+
+.invite-scripture-quote {
+  max-width: 30ch;
+  margin: 0 auto 8px;
+  font-size: clamp(16px, 4.3vw, 18.5px);
+  font-style: italic;
+  line-height: 1.58;
+  color: #4f4134;
+}
+
+.invite-scripture-ref {
+  display: block;
+  font-style: normal;
+  font-family: 'Montserrat', system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #8a7152;
+}
+
+/* SECTION 03 — Formal Wedding Invitation */
+.invite-golden-crest {
+  width: 38px;
+  margin-bottom: 10px;
+  opacity: 0.9;
+}
+
+.invite-formal-message {
+  max-width: 31ch;
+  margin: 0 auto;
+  font-size: clamp(16.5px, 4.4vw, 19px);
+  line-height: 1.62;
+  color: #43372b;
+}
+
+/* SECTION 04 — Introducing the Couple */
+.couple-portraits-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(10px, 3vw, 18px);
+  width: 100%;
+  margin-top: 6px;
+}
+
+.couple-portrait-slot {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.couple-portrait-frame-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 164px;
+}
+
+.couple-portrait-frame-art {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.couple-portrait-window {
+  position: absolute;
+  top: 7%;
+  left: 11%;
+  width: 78%;
+  height: 70%;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 48% 48% 4px 4px / 34% 34% 4px 4px;
+  background: rgba(255, 252, 246, 0.35);
+}
+
+.couple-portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.couple-portrait-awaiting {
+  padding: 0 8px;
+  font-family: 'Montserrat', system-ui, sans-serif;
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(138, 113, 82, 0.58);
+}
+
+.couple-portrait-plaque-name {
+  position: absolute;
+  top: 88.5%;
+  left: 50%;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  width: 70%;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(13px, 3.6vw, 16px);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  padding-left: 0.14em;
+  text-transform: uppercase;
+  color: #4b3d2f;
+  pointer-events: none;
+}
+
+.couple-portrait-bio {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #6c5944;
+}
+
+/* SECTION 05 & 06 — Ceremony & Reception Details */
+.ceremony-date-plaque {
+  position: relative;
+  width: min(100%, 268px);
+  margin: 4px auto 18px;
+}
+
+.ceremony-date-plaque-text {
+  position: absolute;
+  inset: 16% 18%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.ceremony-date-day {
+  font-family: 'Montserrat', system-ui, sans-serif;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #8a7152;
+}
+
+.ceremony-date-main {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(18px, 4.8vw, 22px);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #3d3126;
+}
+
+.event-details-list {
+  margin: 0 auto;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 28ch;
+}
+
+.event-detail-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.event-detail-label {
+  font-family: 'Montserrat', system-ui, sans-serif;
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #8a7152;
+}
+
+.event-detail-value {
+  margin: 0;
+  font-size: clamp(16.5px, 4.3vw, 19px);
+  font-weight: 500;
+  line-height: 1.35;
+  color: #43372b;
+}
+
+.event-detail-sub {
+  font-weight: 400;
+  color: #6c5944;
+}
+
+/* SECTION 07 — Venue & Directions */
+.directions-card-inset {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 16px;
+  border: 1px solid rgba(164, 130, 79, 0.28);
+  background: rgba(255, 252, 246, 0.55);
+}
+
+.directions-venue-name {
+  margin: 0;
+  font-size: clamp(17px, 4.5vw, 20px);
+  font-weight: 600;
+  color: #43372b;
+}
+
+.directions-address {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-style: normal;
+  font-size: 15.5px;
+  line-height: 1.45;
+  color: #6c5944;
+}
+
+.invite-outline-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 9px 22px;
+  margin-top: 4px;
+  border: 1px solid rgba(143, 114, 79, 0.58);
+  background: rgba(255, 251, 244, 0.78);
+  color: #4b3d2f;
+  font-family: 'Montserrat', system-ui, sans-serif;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    opacity 220ms ease;
+}
+
+.invite-outline-btn:hover,
+.invite-outline-btn:focus-visible {
+  background: rgba(255, 251, 244, 0.98);
+  border-color: #7c6244;
+  outline: none;
+}
+
+.invite-outline-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* SECTION 08 — RSVP */
+.invite-rsvp-note {
+  max-width: 30ch;
+  margin: 0 auto 16px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #6c5944;
+}
+
+.rsvp-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 310px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.rsvp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rsvp-field-label {
+  font-family: 'Montserrat', system-ui, sans-serif;
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #8a7152;
+}
+
+.rsvp-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid rgba(143, 114, 79, 0.34);
+  border-radius: 0;
+  background: rgba(255, 252, 247, 0.8);
+  color: #43372b;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 16.5px;
+}
+
+.rsvp-input:focus {
+  outline: none;
+  border-color: #8f724f;
+  background: #fffdf9;
+}
+
+.rsvp-attendance-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rsvp-choice-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.rsvp-choice-btn {
+  padding: 10px 8px;
+  border: 1px solid rgba(143, 114, 79, 0.34);
+  background: rgba(255, 252, 247, 0.65);
+  color: #5b4938;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
+}
+
+.rsvp-choice-btn.is-selected {
+  border-color: #8f724f;
+  background: rgba(164, 130, 79, 0.14);
+  color: #3d3126;
+}
+
+.rsvp-submit-btn {
+  width: 100%;
+  margin-top: 2px;
+}
+
+.rsvp-preview-notice {
+  margin: 2px 0 0;
+  font-size: 14.5px;
+  font-style: italic;
+  line-height: 1.45;
+  text-align: center;
+  color: #6c5944;
+}
+
+/* SECTION 09 — Closing */
+.invite-closing {
+  padding-top: 12px;
+  padding-bottom: 4px;
+}
+
+.invite-couple-outline {
+  width: min(52%, 168px);
+  margin-bottom: 14px;
+  opacity: 0.94;
+}
+
+.invite-closing-message {
+  max-width: 30ch;
+  margin: 0 auto 16px;
+  font-size: clamp(16px, 4.2vw, 18px);
+  font-style: italic;
+  line-height: 1.58;
+  color: #4f4134;
+}
+
+.invite-closing-signature {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(19px, 5vw, 23px);
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  padding-left: 0.22em;
+  color: #3d3126;
 }
 
 .gatefold-canvas-layer {

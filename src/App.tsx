@@ -12,6 +12,7 @@ import * as THREE from 'three'
 import { GatefoldScene, type GatefoldStage } from './components/GatefoldScene'
 import { HeartLoader } from './components/HeartLoader'
 import { MobileInnerCard } from './components/MobileInnerCard'
+import { MobileInvitationContent } from './components/MobileInvitationContent'
 import './App.css'
 
 const MOBILE_LAYOUT_QUERY = '(max-width: 768px)'
@@ -132,7 +133,11 @@ function App() {
       >
         <div className="invitation-underlay-card">
           {isMobile ? (
-            <MobileInnerCard />
+            <MobileInnerCard>
+              <MobileInvitationContent
+                revealed={stage === 'opening' || stage === 'open'}
+              />
+            </MobileInnerCard>
           ) : (
             <div className="invitation-underlay-frame" />
           )}
