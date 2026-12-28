@@ -71,6 +71,7 @@ function App() {
   const [openRequested, setOpenRequested] = useState(false)
   const [sceneReady, setSceneReady] = useState(false)
   const [drawCycleReady, setDrawCycleReady] = useState(false)
+  const [allowGpuUpload, setAllowGpuUpload] = useState(false)
   const [loaderMounted, setLoaderMounted] = useState(true)
   const [loadError, setLoadError] = useState(false)
   const isMobile = useIsMobileLayout()
@@ -87,6 +88,10 @@ function App() {
 
   const handleDrawCycleReady = useCallback(() => {
     setDrawCycleReady(true)
+  }, [])
+
+  const handleUploadWindow = useCallback(() => {
+    setAllowGpuUpload(true)
   }, [])
 
   const handleSceneError = useCallback(() => {
@@ -178,6 +183,7 @@ function App() {
                 onRequestOpen={handleRequestOpen}
                 onStageChange={setStage}
                 onSceneReady={handleSceneReady}
+                allowGpuUpload={allowGpuUpload}
               />
             </Suspense>
           </Canvas>
@@ -216,6 +222,7 @@ function App() {
                 <HeartLoader
                   stopping={canRevealCover}
                   onDrawCycleReady={handleDrawCycleReady}
+                  onUploadWindow={handleUploadWindow}
                 />
                 <span className="sr-only">Preparing your wedding invitation</span>
               </>

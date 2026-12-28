@@ -185,6 +185,7 @@ interface GatefoldSceneProps {
   onRequestOpen: () => void
   onStageChange: (nextStage: GatefoldStage) => void
   onSceneReady?: () => void
+  allowGpuUpload?: boolean
 }
 
 export function GatefoldScene({
@@ -193,6 +194,7 @@ export function GatefoldScene({
   onRequestOpen,
   onStageChange,
   onSceneReady,
+  allowGpuUpload = true,
 }: GatefoldSceneProps) {
   const { camera, size, gl } = useThree()
   const [leftTexture, rightTexture, sealTexture] = useDecodedTextures([
@@ -208,6 +210,7 @@ export function GatefoldScene({
   const timelineRef = useRef<gsap.core.Timeline | null>(null)
   const onStageChangeRef = useRef(onStageChange)
   const onSceneReadyRef = useRef(onSceneReady)
+  const allowGpuUploadRef = useRef(allowGpuUpload)
   const readyPhaseRef = useRef(0)
   const readyNotifiedRef = useRef(false)
 
@@ -218,6 +221,10 @@ export function GatefoldScene({
   useEffect(() => {
     onSceneReadyRef.current = onSceneReady
   }, [onSceneReady])
+
+  useEffect(() => {
+    allowGpuUploadRef.current = allowGpuUpload
+  }, [allowGpuUpload])
 
   const paperGrainTexture = useMemo(() => createPaperGrainTexture(), [])
 
@@ -238,10 +245,10 @@ export function GatefoldScene({
     }
   }, [leftTexture, rightTexture, sealTexture, gl])
 
-  // Stagger GPU texture uploads across separate frames (with breathing room
-  // between each upload) so the loading animation keeps flowing smoothly.
+  // Wait for the loading pen's pause/fade window before uploading 4K textures
+  // and compiling shaders, so the moving stroke stays locked at 60 FPS.
   useFrame(() => {
-    if (readyNotifiedRef.current) return
+    if (readyNotifiedRef.current || !allowGpuUploadRef.current) return
     if (
       !leftTexture.image ||
       !rightTexture.image ||
