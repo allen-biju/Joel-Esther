@@ -50,6 +50,8 @@ interface HeartLoaderProps {
   stopping: boolean
   /** Called once the complete J & E heart drawing cycle has been displayed */
   onDrawCycleReady?: () => void
+  /** Called when the moving pen pauses/fades so heavy GPU uploads won't cause stutter */
+  onUploadWindow?: () => void
 }
 
 function initStrokeDash(path: SVGPathElement | null, hidden: boolean): number {
@@ -60,7 +62,11 @@ function initStrokeDash(path: SVGPathElement | null, hidden: boolean): number {
   return length
 }
 
-export function HeartLoader({ stopping, onDrawCycleReady }: HeartLoaderProps) {
+export function HeartLoader({
+  stopping,
+  onDrawCycleReady,
+  onUploadWindow,
+}: HeartLoaderProps) {
   const artworkGroupRef = useRef<SVGGElement>(null)
   const heartPathRef = useRef<SVGPathElement>(null)
   const jTopRef = useRef<SVGPathElement>(null)
@@ -75,10 +81,15 @@ export function HeartLoader({ stopping, onDrawCycleReady }: HeartLoaderProps) {
   })
 
   const onDrawCycleReadyRef = useRef(onDrawCycleReady)
+  const onUploadWindowRef = useRef(onUploadWindow)
 
   useEffect(() => {
     onDrawCycleReadyRef.current = onDrawCycleReady
   }, [onDrawCycleReady])
+
+  useEffect(() => {
+    onUploadWindowRef.current = onUploadWindow
+  }, [onUploadWindow])
 
   useEffect(() => {
     const handleResize = () => {
@@ -143,6 +154,7 @@ export function HeartLoader({ stopping, onDrawCycleReady }: HeartLoaderProps) {
       initStrokeDash(eOuter, false)
       initStrokeDash(eBar, false)
       group.style.opacity = '1'
+      onUploadWindowRef.current?.()
       onDrawCycleReadyRef.current?.()
       return
     }
@@ -216,10 +228,12 @@ export function HeartLoader({ stopping, onDrawCycleReady }: HeartLoaderProps) {
         ease: 'sine.inOut',
       })
 
+    const uploadWindowTime = 1.65 + 0.04
     const cycleReadyTime = 1.65 + 0.22
     const totalDuration = tl.duration()
     let elapsed = 0
     let lastNow = performance.now()
+    let uploadNotified = false
     let cycleNotified = false
     let rafId = 0
 
@@ -234,6 +248,11 @@ export function HeartLoader({ stopping, onDrawCycleReady }: HeartLoaderProps) {
 
       if (elapsed >= totalDuration) {
         elapsed = elapsed % totalDuration
+      }
+
+      if (!uploadNotified && elapsed >= uploadWindowTime) {
+        uploadNotified = true
+        onUploadWindowRef.current?.()
       }
 
       if (!cycleNotified && elapsed >= cycleReadyTime) {
