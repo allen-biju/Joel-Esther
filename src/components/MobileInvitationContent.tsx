@@ -48,22 +48,175 @@ function CouplePortraitSlot({ profile }: { profile: PersonProfile }) {
   )
 }
 
-function SectionFloralSeparator() {
+type SeparatorVariant =
+  | 'side-pair'
+  | 'middle-garland'
+  | 'top-single-right'
+  | 'bottom-single-left'
+  | 'floral-medallion'
+  | 'gold-crest'
+  | 'edge-cluster'
+  | 'botanical-stem'
+
+function SectionSeparator({ variant }: { variant: SeparatorVariant }) {
+  if (variant === 'side-pair') {
+    return (
+      <div className="invite-floral-separator" aria-hidden="true" data-reveal>
+        <div className="invite-floral-side invite-floral-side-left">
+          <OrnamentImage
+            src={INNER_ORNAMENTS.sideFlowerLeft.src}
+            crop={INNER_ORNAMENTS.sideFlowerLeft.crop}
+          />
+        </div>
+        <span className="invite-floral-separator-line" />
+        <div className="invite-floral-side invite-floral-side-right">
+          <OrnamentImage
+            src={INNER_ORNAMENTS.sideFlowerRight.src}
+            crop={INNER_ORNAMENTS.sideFlowerRight.crop}
+          />
+        </div>
+      </div>
+    )
+  }
+
+  if (variant === 'middle-garland') {
+    return (
+      <div
+        className="invite-center-separator invite-middle-garland-sep"
+        aria-hidden="true"
+        data-reveal
+      >
+        <div className="invite-middle-garland-art">
+          <OrnamentImage
+            src={INNER_ORNAMENTS.middleFlowerGarland.src}
+            crop={INNER_ORNAMENTS.middleFlowerGarland.crop}
+          />
+        </div>
+      </div>
+    )
+  }
+
+  if (variant === 'top-single-right') {
+    return (
+      <div
+        className="invite-floral-separator invite-single-corner-sep invite-single-right-sep"
+        aria-hidden="true"
+        data-reveal
+      >
+        <span className="invite-floral-separator-line invite-line-fade-left" />
+        <div className="invite-single-corner-art invite-single-right-art">
+          <OrnamentImage
+            src={INNER_ORNAMENTS.topSingleRightFlower.src}
+            crop={INNER_ORNAMENTS.topSingleRightFlower.crop}
+          />
+        </div>
+      </div>
+    )
+  }
+
+  if (variant === 'bottom-single-left') {
+    return (
+      <div
+        className="invite-floral-separator invite-single-corner-sep invite-single-left-sep"
+        aria-hidden="true"
+        data-reveal
+      >
+        <div className="invite-single-corner-art invite-single-left-art">
+          <OrnamentImage
+            src={INNER_ORNAMENTS.bottomSingleLeftFlower.src}
+            crop={INNER_ORNAMENTS.bottomSingleLeftFlower.crop}
+          />
+        </div>
+        <span className="invite-floral-separator-line invite-line-fade-right" />
+      </div>
+    )
+  }
+
+  if (variant === 'edge-cluster') {
+    return (
+      <div
+        className="invite-floral-separator invite-edge-cluster-sep"
+        aria-hidden="true"
+        data-reveal
+      >
+        <div className="invite-edge-cluster invite-edge-cluster-left">
+          <OrnamentImage
+            src={INNER_ORNAMENTS.flowerClusterWide.src}
+            crop={INNER_ORNAMENTS.flowerClusterWide.crop}
+          />
+        </div>
+        <span className="invite-floral-separator-line" />
+        <div className="invite-edge-cluster invite-edge-cluster-right">
+          <OrnamentImage
+            src={INNER_ORNAMENTS.flowerClusterWide.src}
+            crop={INNER_ORNAMENTS.flowerClusterWide.crop}
+          />
+        </div>
+      </div>
+    )
+  }
+
+  if (variant === 'floral-medallion') {
+    return (
+      <div
+        className="invite-center-separator invite-medallion-sep"
+        aria-hidden="true"
+        data-reveal
+      >
+        <span className="invite-floral-separator-line" />
+        <div className="invite-medallion-art">
+          <OrnamentImage
+            src={INNER_ORNAMENTS.flowerMedallion.src}
+            crop={INNER_ORNAMENTS.flowerMedallion.crop}
+          />
+        </div>
+        <span className="invite-floral-separator-line" />
+      </div>
+    )
+  }
+
+  if (variant === 'gold-crest') {
+    return (
+      <div
+        className="invite-center-separator invite-gold-crest-sep"
+        aria-hidden="true"
+        data-reveal
+      >
+        <span className="invite-floral-separator-line" />
+        <div className="invite-gold-crest-pair">
+          <div className="invite-gold-wing invite-gold-wing-left">
+            <OrnamentImage
+              src={INNER_ORNAMENTS.goldenLeaves.src}
+              crop={INNER_ORNAMENTS.goldenLeaves.crop}
+            />
+          </div>
+          <span className="invite-gold-diamond" />
+          <div className="invite-gold-wing invite-gold-wing-right">
+            <OrnamentImage
+              src={INNER_ORNAMENTS.goldenLeaves.src}
+              crop={INNER_ORNAMENTS.goldenLeaves.crop}
+            />
+          </div>
+        </div>
+        <span className="invite-floral-separator-line" />
+      </div>
+    )
+  }
+
   return (
-    <div className="invite-floral-separator" aria-hidden="true" data-reveal>
-      <div className="invite-floral-side invite-floral-side-left">
+    <div
+      className="invite-center-separator invite-botanical-sep"
+      aria-hidden="true"
+      data-reveal
+    >
+      <span className="invite-floral-separator-line" />
+      <div className="invite-botanical-rotated">
         <OrnamentImage
-          src={INNER_ORNAMENTS.sideFlowerLeft.src}
-          crop={INNER_ORNAMENTS.sideFlowerLeft.crop}
+          src={INNER_ORNAMENTS.botanicalDivider.src}
+          crop={INNER_ORNAMENTS.botanicalDivider.crop}
         />
       </div>
       <span className="invite-floral-separator-line" />
-      <div className="invite-floral-side invite-floral-side-right">
-        <OrnamentImage
-          src={INNER_ORNAMENTS.sideFlowerRight.src}
-          crop={INNER_ORNAMENTS.sideFlowerRight.crop}
-        />
-      </div>
     </div>
   )
 }
@@ -165,7 +318,7 @@ export function MobileInvitationContent({
         <cite className="invite-scripture-ref">{scripture.reference}</cite>
       </section>
 
-      <SectionFloralSeparator />
+      <SectionSeparator variant="side-pair" />
 
       {/* SECTION 03 — Formal Wedding Invitation */}
       <section
@@ -185,7 +338,7 @@ export function MobileInvitationContent({
         <p className="invite-formal-message">{formalInvitation.message}</p>
       </section>
 
-      <SectionFloralSeparator />
+      <SectionSeparator variant="middle-garland" />
 
       {/* SECTION 04 — Introducing the Couple (framed slots for future custom illustrations) */}
       <section
@@ -204,14 +357,34 @@ export function MobileInvitationContent({
         </div>
       </section>
 
-      <SectionFloralSeparator />
+      {/* Previous section ends on the right with top_single_right_flower_element */}
+      <SectionSeparator variant="top-single-right" />
 
-      {/* SECTION 05 — Wedding Ceremony Details */}
+      {/* SECTION 05 — Wedding Ceremony Details (framed by top_right & bottom_left side flowers) */}
       <section
-        className="invite-section invite-ceremony"
+        className="invite-section invite-ceremony invite-ceremony-framed"
         aria-labelledby="invite-ceremony-heading"
         data-reveal
       >
+        <div
+          className="ceremony-corner-decor ceremony-corner-top-right"
+          aria-hidden="true"
+        >
+          <OrnamentImage
+            src={INNER_ORNAMENTS.topRightSideFlower.src}
+            crop={INNER_ORNAMENTS.topRightSideFlower.crop}
+          />
+        </div>
+        <div
+          className="ceremony-corner-decor ceremony-corner-bottom-left"
+          aria-hidden="true"
+        >
+          <OrnamentImage
+            src={INNER_ORNAMENTS.bottomLeftSideFlower.src}
+            crop={INNER_ORNAMENTS.bottomLeftSideFlower.crop}
+          />
+        </div>
+
         <p className="invite-eyebrow">Sacred Union</p>
         <h2 id="invite-ceremony-heading" className="invite-section-title">
           {ceremony.heading}
@@ -246,10 +419,12 @@ export function MobileInvitationContent({
         </dl>
       </section>
 
+      {/* Next section begins on the left with bottom_single_left_flower_element */}
+      <SectionSeparator variant="bottom-single-left" />
+
       {/* SECTION 06 — Reception / Celebration */}
       {!reception.sameVenueAsCeremony && (
         <>
-          <SectionFloralSeparator />
           <section
             className="invite-section invite-reception"
             aria-labelledby="invite-reception-heading"
@@ -281,10 +456,9 @@ export function MobileInvitationContent({
               </div>
             </dl>
           </section>
+          <SectionSeparator variant="gold-crest" />
         </>
       )}
-
-      <SectionFloralSeparator />
 
       {/* SECTION 07 — Venue and Directions */}
       <section
@@ -315,7 +489,7 @@ export function MobileInvitationContent({
         </div>
       </section>
 
-      <SectionFloralSeparator />
+      <SectionSeparator variant="floral-medallion" />
 
       {/* SECTION 08 — RSVP */}
       <section
@@ -407,7 +581,7 @@ export function MobileInvitationContent({
         </form>
       </section>
 
-      <SectionFloralSeparator />
+      <SectionSeparator variant="botanical-stem" />
 
       {/* SECTION 09 — Closing */}
       <footer className="invite-section invite-closing" data-reveal>
