@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { INNER_ORNAMENTS } from '../data/innerOrnaments'
 import { WEDDING_DATA, type PersonProfile } from '../data/weddingData'
-import { INNER_ORNAMENTS, OrnamentImage } from './OrnamentImage'
+import { OrnamentImage } from './OrnamentImage'
 
 interface MobileInvitationContentProps {
   /** Whether the gatefold has opened so scroll-reveal can observe sections */
@@ -44,6 +45,26 @@ function CouplePortraitSlot({ profile }: { profile: PersonProfile }) {
 
       {profile.bio && <p className="couple-portrait-bio">{profile.bio}</p>}
     </figure>
+  )
+}
+
+function SectionFloralSeparator() {
+  return (
+    <div className="invite-floral-separator" aria-hidden="true" data-reveal>
+      <div className="invite-floral-side invite-floral-side-left">
+        <OrnamentImage
+          src={INNER_ORNAMENTS.sideFlowerLeft.src}
+          crop={INNER_ORNAMENTS.sideFlowerLeft.crop}
+        />
+      </div>
+      <span className="invite-floral-separator-line" />
+      <div className="invite-floral-side invite-floral-side-right">
+        <OrnamentImage
+          src={INNER_ORNAMENTS.sideFlowerRight.src}
+          crop={INNER_ORNAMENTS.sideFlowerRight.crop}
+        />
+      </div>
+    </div>
   )
 }
 
@@ -112,20 +133,6 @@ export function MobileInvitationContent({
 
   return (
     <div ref={rootRef} className="mobile-invitation-flow">
-      {/* Side paper-cut floral accents tucked along the outer embossed borders */}
-      <div className="mobile-side-decor mobile-side-decor-left" aria-hidden="true">
-        <OrnamentImage
-          src={INNER_ORNAMENTS.sideFlowerLeft.src}
-          crop={INNER_ORNAMENTS.sideFlowerLeft.crop}
-        />
-      </div>
-      <div className="mobile-side-decor mobile-side-decor-right" aria-hidden="true">
-        <OrnamentImage
-          src={INNER_ORNAMENTS.sideFlowerRight.src}
-          crop={INNER_ORNAMENTS.sideFlowerRight.crop}
-        />
-      </div>
-
       {/* SECTION 01 — Opening / Couple Introduction */}
       <header className="invite-section invite-hero" data-reveal>
         <p className="invite-eyebrow">{couple.introEyebrow}</p>
@@ -158,7 +165,7 @@ export function MobileInvitationContent({
         <cite className="invite-scripture-ref">{scripture.reference}</cite>
       </section>
 
-      <div className="invite-hairline-rule" aria-hidden="true" data-reveal />
+      <SectionFloralSeparator />
 
       {/* SECTION 03 — Formal Wedding Invitation */}
       <section
@@ -178,7 +185,7 @@ export function MobileInvitationContent({
         <p className="invite-formal-message">{formalInvitation.message}</p>
       </section>
 
-      <div className="invite-hairline-rule" aria-hidden="true" data-reveal />
+      <SectionFloralSeparator />
 
       {/* SECTION 04 — Introducing the Couple (framed slots for future custom illustrations) */}
       <section
@@ -197,7 +204,7 @@ export function MobileInvitationContent({
         </div>
       </section>
 
-      <div className="invite-hairline-rule" aria-hidden="true" data-reveal />
+      <SectionFloralSeparator />
 
       {/* SECTION 05 — Wedding Ceremony Details */}
       <section
@@ -242,7 +249,7 @@ export function MobileInvitationContent({
       {/* SECTION 06 — Reception / Celebration */}
       {!reception.sameVenueAsCeremony && (
         <>
-          <div className="invite-hairline-rule" aria-hidden="true" data-reveal />
+          <SectionFloralSeparator />
           <section
             className="invite-section invite-reception"
             aria-labelledby="invite-reception-heading"
@@ -277,7 +284,7 @@ export function MobileInvitationContent({
         </>
       )}
 
-      <div className="invite-hairline-rule" aria-hidden="true" data-reveal />
+      <SectionFloralSeparator />
 
       {/* SECTION 07 — Venue and Directions */}
       <section
@@ -308,7 +315,7 @@ export function MobileInvitationContent({
         </div>
       </section>
 
-      <div className="invite-hairline-rule" aria-hidden="true" data-reveal />
+      <SectionFloralSeparator />
 
       {/* SECTION 08 — RSVP */}
       <section
@@ -400,7 +407,7 @@ export function MobileInvitationContent({
         </form>
       </section>
 
-      <div className="invite-hairline-rule" aria-hidden="true" data-reveal />
+      <SectionFloralSeparator />
 
       {/* SECTION 09 — Closing */}
       <footer className="invite-section invite-closing" data-reveal>

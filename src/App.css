@@ -162,22 +162,34 @@
   user-select: none;
 }
 
-.mobile-side-decor {
-  position: absolute;
-  width: 24%;
-  opacity: 0.88;
+/* Paired left & right side flower separators aligned on the same horizontal line */
+.invite-floral-separator {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: calc(100% + 37%);
+  margin: -18px -18.5%;
   pointer-events: none;
   z-index: 0;
 }
 
-.mobile-side-decor-left {
-  top: 30%;
-  left: -18.5%;
+.invite-floral-side {
+  width: 31%;
+  flex-shrink: 0;
+  opacity: 0.94;
 }
 
-.mobile-side-decor-right {
-  top: 62%;
-  right: -18.5%;
+.invite-floral-separator-line {
+  flex: 1 1 auto;
+  height: 1px;
+  margin-inline: 8px;
+  background: linear-gradient(
+    90deg,
+    rgba(164, 130, 79, 0.12) 0%,
+    rgba(164, 130, 79, 0.48) 50%,
+    rgba(164, 130, 79, 0.12) 100%
+  );
 }
 
 .invite-section {
