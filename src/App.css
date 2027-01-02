@@ -177,7 +177,9 @@
 .invite-floral-side {
   width: 31%;
   flex-shrink: 0;
-  opacity: 0.94;
+  opacity: 0.98;
+  filter:
+    contrast(1.08) brightness(0.985) saturate(1.12) drop-shadow(1px 2px 1.5px rgba(74, 54, 34, 0.24)) drop-shadow(3px 6px 6px rgba(82, 60, 38, 0.18)) drop-shadow(6px 12px 14px rgba(82, 60, 38, 0.11));
 }
 
 .invite-floral-separator-line {
@@ -197,11 +199,15 @@
 .invite-edge-cluster {
   width: 34%;
   flex-shrink: 0;
-  opacity: 0.94;
+  opacity: 0.98;
+  filter:
+    contrast(1.08) brightness(0.985) saturate(1.12) drop-shadow(1px 2px 1.5px rgba(74, 54, 34, 0.24)) drop-shadow(3px 6px 6px rgba(82, 60, 38, 0.18)) drop-shadow(6px 12px 14px rgba(82, 60, 38, 0.11));
 }
 
 .invite-edge-cluster-left {
   transform: scaleX(-1);
+  filter:
+    contrast(1.08) brightness(0.985) saturate(1.12) drop-shadow(-1px 2px 1.5px rgba(74, 54, 34, 0.24)) drop-shadow(-3px 6px 6px rgba(82, 60, 38, 0.18)) drop-shadow(-6px 12px 14px rgba(82, 60, 38, 0.11));
 }
 
 .invite-middle-garland-sep {
@@ -210,7 +216,9 @@
 
 .invite-middle-garland-art {
   width: min(88%, 270px);
-  opacity: 0.95;
+  opacity: 0.98;
+  filter:
+    contrast(1.09) brightness(0.985) saturate(1.12) drop-shadow(1px 2px 1.5px rgba(74, 54, 34, 0.24)) drop-shadow(3px 6px 6px rgba(82, 60, 38, 0.19)) drop-shadow(5px 11px 14px rgba(82, 60, 38, 0.12));
 }
 
 .invite-single-corner-sep {
@@ -222,6 +230,7 @@
   align-items: flex-end;
   margin-top: -36px;
   margin-bottom: 6px;
+  z-index: 10;
 }
 
 .invite-single-left-sep {
@@ -234,13 +243,16 @@
 .invite-single-corner-art {
   position: relative;
   flex-shrink: 0;
-  opacity: 0.94;
+  opacity: 0.98;
+  filter:
+    contrast(1.09) brightness(0.985) saturate(1.12) drop-shadow(1px 2px 1.5px rgba(74, 54, 34, 0.25)) drop-shadow(3px 6px 6px rgba(82, 60, 38, 0.19)) drop-shadow(6px 12px 14px rgba(82, 60, 38, 0.12));
 }
 
 .invite-single-right-art {
   width: 40%;
   top: 15px;
   right: 0;
+
 }
 
 .invite-single-left-art {
@@ -270,9 +282,11 @@
 .ceremony-corner-decor {
   position: absolute;
   width: 74%;
-  opacity: 0.92;
+  opacity: 0.98;
   pointer-events: none;
   z-index: 0;
+  filter:
+    contrast(1.09) brightness(0.98) saturate(1.14) drop-shadow(1px 2.5px 2px rgba(72, 52, 32, 0.26)) drop-shadow(4px 7px 7px rgba(80, 58, 36, 0.2)) drop-shadow(7px 14px 16px rgba(80, 58, 36, 0.12));
 }
 
 .ceremony-corner-top-right {
@@ -303,7 +317,9 @@
 .invite-medallion-art {
   width: 68px;
   flex-shrink: 0;
-  opacity: 0.94;
+  opacity: 0.98;
+  filter:
+    contrast(1.09) brightness(0.985) saturate(1.12) drop-shadow(1px 2px 1.5px rgba(74, 54, 34, 0.24)) drop-shadow(3px 6px 6px rgba(82, 60, 38, 0.18)) drop-shadow(5px 10px 12px rgba(82, 60, 38, 0.11));
 }
 
 .invite-gold-crest-pair {
